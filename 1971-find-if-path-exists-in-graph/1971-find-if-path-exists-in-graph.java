@@ -1,30 +1,29 @@
 class Solution {
-    int p[],r[];
-    public boolean validPath(int n, int[][] e, int s, int d) {
-        connect(n,e);
-        if(find(s)==find(d))return true;
-        return false;
-    }
-    public void connect(int n,int e[][]){
-         p=new int[n];r=new int[n];
-        for(int i=0;i<n;i++){p[i]=i;r[i]=0;}
-        for(int curr[]:e){
-            int x=curr[0],y=curr[1];
-            int xp=find(x);
-            int yp=find(y);
-            if(xp!=yp)union(xp,yp);
+    public boolean validPath(int N, int[][] edges, int s, int d) {
+        List<List<Integer>> abc = new ArrayList<>();
+        for(int i=0;i<N;i++)abc.add(new ArrayList<>());
+        int n=edges.length;
+        for(int i=0;i<n;i++){
+            int a=edges[i][0];
+            int b=edges[i][1];
+            abc.get(a).add(b);
+            abc.get(b).add(a);
         }
-    }
-    public int find(int x){
-        if(p[x]==x)return x;
-        return p[x]=find(p[x]);
-    }
-    public void union(int x,int y){
-         int xp=find(x);
-            int yp=find(y);
-            if(xp==yp)return;
-            if(r[xp]>r[yp])p[yp]=xp;
-            else if(r[xp]<r[yp])p[xp]=yp;
-            else {p[yp]=xp;r[xp]++;}
+        Queue<Integer> q = new LinkedList<>();
+        boolean visit[]=new boolean[N];
+        if(s==d)return true;
+        q.offer(s);
+        visit[s]=true;
+        while(!q.isEmpty()){
+            int node = q.poll();
+            for(int adj:abc.get(node)){
+                if(!visit[adj]){
+                    visit[adj]=true;
+                    q.offer(adj);
+                    if(adj==d)return true;
+                }
+            }
+        }
+        return false;
     }
 }
